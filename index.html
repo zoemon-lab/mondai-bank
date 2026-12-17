@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'none'; form-action 'none'">
+<title>モンダイバンク｜自作問題を単元・難易度・タグで保存し、検索してプリントに</title>
+<meta name="description" content="作った問題を、単元・難易度・タグ・答え・図つきでためておき、さがして選ぶだけでプリントと解答ができます。A/B版の並べかえ、解答欄の広さ、2段組、前に使った日の記録で「去年と同じ」もすぐわかります。x^2 や {1/2} の簡単な書き方で指数・分数も。">
+<meta name="theme-color" content="#1d4ed8">
+<meta property="og:title" content="モンダイバンク｜自作問題を単元・難易度・タグで保存し、検索してプリントに">
+<meta property="og:type" content="website">
+<meta property="og:description" content="作った問題を、単元・難易度・タグ・答え・図つきでためておき、さがして選ぶだけでプリントと解答ができます。A/B版の並べかえ、解答欄の広さ、2段組、前に使った日の記録で「去年と同じ」もすぐわかります。x^2 や {1/2} の簡単な書き方で指数・分数も。">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="モンダイバンク">
+<style id="pagecss">@page{size:A4 portrait;margin:10mm}</style>
+<style>
+:root{--a:#1d4ed8}
+:root{
+  --bg:#f4f6f8; --card:#fff; --text:#1f2a30; --muted:#67757d; --line:#e0e6ea; --line2:#bccad2;
+  --a3:color-mix(in srgb,var(--a) 13%,#fff); --a2:color-mix(in srgb,var(--a) 78%,#000);
+  --r:#e0453a; --b:#2f6fd6; --o:#f08a24; --g:#22a06b;
+  --shadow:0 6px 24px rgba(20,40,60,.08); --rad:18px;
+  --font:ui-rounded,"Hiragino Maru Gothic ProN","Hiragino Sans","Zen Maru Gothic","Yu Gothic UI","Meiryo",sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0f1417;--card:#181f23;--text:#e5ecef;--muted:#98a6ad;--line:#2a3439;--line2:#45535a;
+    --a3:color-mix(in srgb,var(--a) 22%,#181f23);--a2:color-mix(in srgb,var(--a) 60%,#fff);--shadow:0 6px 24px rgba(0,0,0,.4)}
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);font-size:15px;line-height:1.55}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+.hide{display:none!important}
+.wrap{max-width:1200px;margin:0 auto;padding:10px 14px calc(60px + env(safe-area-inset-bottom))}
+header.top{display:flex;align-items:center;gap:10px;padding:6px 2px 10px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:9px;font-weight:800;font-size:21px;cursor:pointer}
+.logo .ic{width:40px;height:40px;border-radius:12px;background:var(--a);color:#fff;display:grid;place-items:center;font-size:22px;font-weight:900;flex:none;font-family:"Hiragino Sans",sans-serif}
+.logo small{display:block;font-size:11.5px;color:var(--muted);font-weight:700}
+.hdr-r{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+nav.tabs{display:flex;gap:6px;margin:0 0 14px;overflow-x:auto;padding-bottom:2px}
+nav.tabs button{flex:none;padding:9px 15px;border-radius:999px;font-weight:800;background:var(--card);border:2px solid var(--line);color:var(--muted)}
+nav.tabs button.on{background:var(--a);border-color:var(--a);color:#fff}
+.card{background:var(--card);border-radius:var(--rad);box-shadow:var(--shadow);padding:16px 18px;margin:0 0 14px;border:1px solid var(--line)}
+.card h2{font-size:17px;margin:0 0 10px;display:flex;align-items:center;gap:4px 10px;flex-wrap:wrap}
+.card h2 .sub{font-size:12.5px;color:var(--muted);font-weight:700}
+.card h2 .r{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.card h3{font-size:15px;margin:14px 0 6px}
+.muted{color:var(--muted)}.small{font-size:13px}.b{font-weight:800}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.lbl{font-weight:800;font-size:13.5px;margin:14px 0 6px}
+.lbl:first-child{margin-top:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 16px;border-radius:999px;font-weight:800;background:var(--a3);color:var(--a2);white-space:nowrap;transition:transform .12s}
+.btn:active{transform:scale(.96)}
+.btn.main{background:var(--a);color:#fff;box-shadow:0 8px 20px color-mix(in srgb,var(--a) 30%,transparent)}
+.btn.ghost{background:transparent;border:2px solid var(--line);color:var(--text)}
+.btn.sm{padding:6px 12px;font-size:13.5px}
+.btn.warn{background:var(--r);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:5px 12px;border-radius:999px;background:var(--bg);font-size:14px;font-weight:800;border:2px solid var(--line);white-space:nowrap}
+.chip.on{background:var(--a);border-color:var(--a);color:#fff}
+.chip.sm{padding:3px 9px;font-size:12.5px}
+.seg{display:inline-flex;background:var(--bg);border-radius:12px;padding:3px;gap:2px;flex-wrap:wrap;border:1px solid var(--line)}
+.seg button{padding:6px 11px;border-radius:9px;font-weight:800;font-size:13.5px;color:var(--muted)}
+.seg button.on{background:var(--card);color:var(--a2);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.inp{border:2px solid var(--line);border-radius:11px;padding:7px 10px;background:var(--card);min-width:0}
+.inp:focus{outline:none;border-color:var(--a)}
+.w100{width:100%}.w4{width:4.5em}.w6{width:6.5em}.w9{width:9.5em}.w12{width:13em}.w16{width:17em}
+input[type=date].inp{width:10.2em;padding:6px 6px}
+input[type=time].inp{width:7em;padding:6px 6px}
+textarea.inp{width:100%;min-height:110px;resize:vertical;line-height:1.6}
+.fld{display:block;margin:0 0 10px}
+.fld>span{display:block;font-weight:800;font-size:13px;margin-bottom:4px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:0 16px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 14px}
+.ck{display:inline-flex;align-items:center;gap:5px;font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap}
+.ck input{width:18px;height:18px;accent-color:var(--a)}
+.xbtn{width:30px;height:30px;border-radius:50%;color:var(--muted);font-weight:900;flex:none}
+.xbtn:hover{background:#ffe3e7;color:var(--r)}
+.note{background:var(--a3);border-radius:14px;padding:10px 14px;font-size:14px;font-weight:700;margin:0 0 12px}
+.warnbox{background:#fff3e0;color:#8a4b00;border-radius:14px;padding:10px 14px;font-size:14px;font-weight:700;margin:0 0 12px}
+@media (prefers-color-scheme:dark){.warnbox{background:#3a2a12;color:#ffcf8a}}
+.badge{display:inline-block;font-size:11.5px;font-weight:800;border-radius:6px;padding:1px 6px;background:var(--bg);border:1px solid var(--line);color:var(--muted)}
+.badge.on{background:var(--a3);color:var(--a2);border-color:transparent}
+.tblw{overflow-x:auto;border-radius:12px;border:1px solid var(--line)}
+table.t{border-collapse:collapse;width:100%;background:var(--card)}
+.t th,.t td{border:1px solid var(--line);padding:5px 8px;font-size:14px;vertical-align:middle}
+.t th{background:var(--bg);font-size:13px;text-align:left}
+.t td.n,.t th.n{text-align:center}
+.t input.inp{padding:4px 6px;border-radius:8px}
+.empty{padding:28px 10px;text-align:center;color:var(--muted);font-weight:700}
+.stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:0 0 14px}
+.stat>div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+.stat b{display:block;font-size:24px;line-height:1.2}
+.stat span{font-size:12.5px;color:var(--muted);font-weight:800}
+footer{margin-top:20px;text-align:center}
+dialog{border:0;border-radius:20px;padding:0;max-width:min(640px,94vw);width:100%;background:var(--card);color:var(--text);box-shadow:0 20px 60px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(10,20,30,.45)}
+.dlg-h{padding:14px 18px;font-weight:900;font-size:17px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px}
+.dlg-b{padding:14px 18px;max-height:70vh;overflow:auto}
+.dlg-f{padding:12px 18px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,120px);background:#1f2a30;color:#fff;padding:10px 18px;border-radius:999px;font-weight:800;transition:transform .25s;z-index:99;display:flex;gap:10px;align-items:center;max-width:92vw}
+#toast.on{transform:translate(-50%,0)}
+#toast button{color:#9ee7ff;font-weight:900}
+#print{display:none}
+@media print{
+  body{background:#fff}
+  .wrap,dialog,#toast{display:none!important}
+  #print{display:block;color:#000;font-family:"Hiragino Sans","Yu Gothic","Meiryo",sans-serif}
+}
+@media (max-width:560px){.card{padding:14px 12px}.logo{font-size:19px}}
+
+/* ===== このアプリ ===== */
+.ql{display:flex;flex-direction:column;gap:6px}
+.qi{display:grid;grid-template-columns:28px 1fr auto;gap:8px;align-items:start;border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--card)}
+.qi.on{outline:2px solid #1d4ed8;background:color-mix(in srgb,#1d4ed8 6%,var(--card))}
+.qi .qt{white-space:pre-wrap;line-height:1.6}
+.qi .meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;font-size:12px;align-items:center}
+.lv{display:inline-block;border-radius:6px;padding:0 6px;font-weight:800;color:#fff;font-size:12px}
+.lv1{background:#16a34a}.lv2{background:#ca8a04}.lv3{background:#dc2626}
+.tg{border:1px solid var(--line);border-radius:999px;padding:0 7px;font-size:12px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.1;margin:0 .1em;font-size:.9em}
+.fr>span:first-child{border-bottom:1px solid currentColor;padding:0 .15em}
+.qimg{max-width:220px;max-height:140px;border-radius:8px;border:1px solid var(--line);margin-top:4px;background:#fff}
+.picked{position:sticky;top:6px}
+.pk{display:flex;gap:6px;align-items:center;padding:4px 0;border-bottom:1px dashed var(--line);font-size:13px}
+.pk span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lay{display:grid;grid-template-columns:1fr 300px;gap:12px;align-items:start}
+@media(max-width:860px){.lay{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="logo" id="logo"><div class="ic">問</div><div>モンダイバンク<small>自作問題の倉庫</small></div></div>
+    <div class="hdr-r" id="hdrR"></div>
+  </header>
+  <nav class="tabs" id="tabs"></nav>
+  <main id="main"></main>
+  <footer class="small muted">データはこの端末（ブラウザ）の中だけに保存され、どこにも送信されません。ときどき「バックアップ」から書き出しを。</footer>
+</div>
+<div id="print"></div>
+<dialog id="dlg"></dialog>
+<div id="toast"><span id="toastMsg"></span><button id="toastBtn" class="hide"></button></div>
+<script>
+'use strict';
+/* ===== 共通の道具（_app-shell/base.js から入れたもの） ===== */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-3);
+const clone=o=>JSON.parse(JSON.stringify(o));
+const sum=a=>a.reduce((x,y)=>x+(+y||0),0);
+const pad2=n=>String(n).padStart(2,'0');
+const WD='日月火水木金土';
+const ymd=d=>`${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`;
+const parseD=s=>{const [y,m,d]=String(s).split('-').map(Number);return new Date(y,(m||1)-1,d||1)};
+const jpD=s=>{if(!s)return '';const d=parseD(s);return `${d.getMonth()+1}/${d.getDate()}(${WD[d.getDay()]})`};
+let toastT;
+function toast(msg,btn,fn){const t=$('#toast');$('#toastMsg').textContent=msg;const b=$('#toastBtn');
+  if(btn){b.textContent=btn;b.classList.remove('hide');b.onclick=()=>{t.classList.remove('on');fn&&fn()}}else b.classList.add('hide');
+  t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),btn?6000:2200)}
+function download(name,text,type='application/json'){const blob=text instanceof Blob?text:new Blob([text],{type:type+';charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+function csvCell(v){v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
+function downloadCSV(name,rows){download(name,'﻿'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n'),'text/csv')}
+function pickFile(accept){return new Promise(res=>{const i=document.createElement('input');i.type='file';i.accept=accept||'';
+  i.onchange=()=>{const f=i.files[0];if(!f)return res(null);const r=new FileReader();r.onload=()=>res({name:f.name,text:r.result});r.readAsText(f)};i.click()})}
+/* ダイアログ：html を出して、ボタンの data-v を返す */
+function dialogOpen(title,body,buttons=[['閉じる','ghost','close']],onOpen){
+  return new Promise(res=>{const d=$('#dlg');
+    d.innerHTML=`<div class="dlg-h">${title}</div><div class="dlg-b">${body}</div><div class="dlg-f">${buttons.map(([t,c,v])=>`<button class="btn ${c}" data-v="${v}">${t}</button>`).join('')}</div>`;
+    d.onclick=e=>{const b=e.target.closest('[data-v]');if(b&&b.parentElement.classList.contains('dlg-f')){const bi=[...b.parentElement.children].indexOf(b);const v=buttons[bi]&&buttons[bi][2]!==undefined?buttons[bi][2]:b.dataset.v;const data={};$$('[name]',d).forEach(el=>data[el.name]=el.type==='checkbox'?el.checked:el.value);d.close();res({v,data})}};
+    d.oncancel=()=>res({v:'close',data:{}});
+    d.showModal();onOpen&&onOpen(d)})}
+async function confirmBox(msg,ok='OK',cls='main'){const r=await dialogOpen('確認',`<div style="white-space:pre-wrap;font-weight:700">${esc(msg)}</div>`,[['やめる','ghost','no'],[ok,cls,'yes']]);return r.v==='yes'}
+/* 印刷：#print に html を入れて印刷 */
+function printHTML(html,page='A4 portrait',margin='10mm'){
+  $('#print').innerHTML=html;let st=$('#pagecss');if(!st){st=document.createElement('style');st.id='pagecss';document.head.appendChild(st)}
+  st.textContent=`@page{size:${page};margin:${margin}}`;setTimeout(()=>window.print(),80)}
+/* 名簿の貼り付けを1行1人に（番号・タブ・カンマ区切りでもOK） */
+function parseRoster(text){return String(text||'').split(/\r?\n/).map(l=>l.trim()).filter(Boolean).map((l,i)=>{
+  const cells=l.split(/\t|,|，/).map(s=>s.trim()).filter(Boolean);let no='',name=cells[0]||'';
+  if(cells.length>=2&&/^\d+$/.test(cells[0])){no=cells[0];name=cells[1]}else{const m=l.match(/^(\d+)[\s.．、:：]+(.+)$/);if(m){no=m[1];name=m[2].trim()}}
+  return {no:no||String(i+1),name}}).filter(r=>r.name)}
+function registerSW(){if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{})}
+
+/* ===== このアプリ ===== */
+function pickImg(accept='image/*'){return new Promise(res=>{const i=document.createElement('input');i.type='file';i.accept=accept;i.onchange=()=>res(i.files[0]||null);i.click()})}
+const KEY='mondai-bank.v1';
+// ===== 画像（IndexedDB） =====
+const DB=(()=>{let p=null;const open=()=>p||(p=new Promise((res,rej)=>{const r=indexedDB.open('mondai-bank',1);r.onupgradeneeded=()=>r.result.createObjectStore('img');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
+  const tx=async(m,f)=>{const d=await open();return new Promise((res,rej)=>{const t=d.transaction('img',m);const st=t.objectStore('img');const q=f(st);t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)})};
+  return {get:k=>tx('readonly',s=>s.get(k)),put:(k,v)=>tx('readwrite',s=>s.put(v,k)),del:k=>tx('readwrite',s=>s.delete(k)),keys:()=>tx('readonly',s=>s.getAllKeys())}})();
+const IMG={};async function img(k){if(!k)return '';if(IMG[k]===undefined)IMG[k]=await DB.get(k).catch(()=>'')||'';return IMG[k]}
+const Q0=[['正の数・負の数',1,'次の計算をしなさい。\n(−3) + (+8)','5'],['正の数・負の数',1,'次の計算をしなさい。\n(−7) − (−2)','−5'],['正の数・負の数',2,'次の計算をしなさい。\n(−2)^3 × 3','−24'],['正の数・負の数',2,'次の計算をしなさい。\n−6^2 ÷ (−4)','9'],['正の数・負の数',3,'ある数から −5 をひくところを、まちがえて −5 をたしたので、答えが 3 になりました。正しい答えを求めなさい。','13'],
+ ['文字と式',1,'次の式を、×、÷ の記号を使わないで書きなさい。\na × b × (−3)','−3ab'],['文字と式',2,'次の計算をしなさい。\n3(2x − 5) − 2(x + 4)','4x − 23'],['文字と式',2,'x = −2 のとき、x^2 − 3x の値を求めなさい。','10'],['文字と式',3,'1本 a 円の鉛筆を 5 本買って 1000 円出したときのおつりを式で表しなさい。','1000 − 5a（円）'],
+ ['方程式',1,'次の方程式を解きなさい。\n3x + 7 = 22','x = 5'],['方程式',2,'次の方程式を解きなさい。\n{x/2} − 1 = {x/3}','x = 6'],['方程式',2,'次の方程式を解きなさい。\n0.3x − 1.2 = 0.1x','x = 6'],['方程式',3,'何人かの子どもにあめを配ります。1人に4個ずつ配ると6個余り、5人に5個ずつ配ると3個たりません。子どもの人数を求めなさい。','9人'],
+ ['比例と反比例',1,'y は x に比例し、x = 3 のとき y = 12 です。y を x の式で表しなさい。','y = 4x'],['比例と反比例',2,'y は x に反比例し、x = 4 のとき y = −6 です。x = −3 のときの y の値を求めなさい。','y = 8'],['比例と反比例',3,'点 A(2, 6) を通る反比例のグラフ上にあり、x 座標と y 座標がともに整数である点は何個ありますか。','8個']];
+function defaults(){return {v:1,qs:Q0.map(([u,lv,q,a],i)=>({id:'q'+i,unit:u,lv,q,a,tags:lv===3?['活用']:[],sp:lv===3?40:22,img:'',used:[],at:Date.now()-i*1000})),pick:[],f:{q:'',unit:'',lv:'',tag:''},p:{title:'小テスト',cols:1,sp:'auto',num:'(1)',name:true,ans:true,ver:1,shuffle:false},tab:'list'}}
+let S=defaults();
+function load(){try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j&&j.v===1)S={...defaults(),...j,p:{...defaults().p,...(j.p||{})},f:{...defaults().f,...(j.f||{})}}}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('保存できませんでした（容量）')}}
+// x^2 → 上つき、{a/b} → 分数、_ → 下つき
+function fmt(t){let h=esc(t);h=h.replace(/\{([^{}\/]+)\/([^{}]+)\}/g,'<span class="fr"><span>$1</span><span>$2</span></span>');h=h.replace(/\^(\([^)]*\)|[−\-]?[0-9a-zA-Z]+)/g,(_,x)=>`<sup>${x.replace(/^\((.*)\)$/,'$1')}</sup>`);h=h.replace(/_([0-9a-zA-Z])/g,'<sub>$1</sub>');return h}
+const units=()=>[...new Set(S.qs.map(q=>q.unit).filter(Boolean))];
+const tags=()=>[...new Set(S.qs.flatMap(q=>q.tags||[]))];
+function filtered(){const f=S.f;const q=f.q.trim().toLowerCase();return S.qs.filter(x=>(!f.unit||x.unit===f.unit)&&(!f.lv||x.lv===+f.lv)&&(!f.tag||(x.tags||[]).includes(f.tag))&&(!q||(x.q+' '+x.a+' '+x.unit+' '+(x.tags||[]).join(' ')).toLowerCase().includes(q)))}
+const TABS=[['list','問題をさがす'],['print','プリント'],['units','単元・データ']];
+function render(){$('#tabs').innerHTML=TABS.map(([k,n])=>`<button class="${S.tab===k?'on':''}" data-tab="${k}">${n}${k==='print'&&S.pick.length?` <span class="badge on">${S.pick.length}</span>`:''}</button>`).join('');$('#hdrR').innerHTML='';
+  ({list:vList,print:vPrint,units:vUnits})[S.tab]()}
+function qCard(x,i){const on=S.pick.includes(x.id);const last=x.used?.length?x.used.at(-1):'';
+  return `<div class="qi ${on?'on':''}"><label class="ck"><input type="checkbox" data-pk="${x.id}" ${on?'checked':''}></label><div><div class="qt">${fmt(x.q)}</div>${x.img?`<img class="qimg" data-img="${x.img}" alt="">`:''}
+   <div class="meta"><span class="lv lv${x.lv}">${'★'.repeat(x.lv)}</span><span class="muted">${esc(x.unit||'（単元なし）')}</span>${(x.tags||[]).map(t=>`<span class="tg">${esc(t)}</span>`).join('')}<span class="muted">答：${fmt(x.a||'')}</span>${last?`<span class="muted">前回 ${jpD(last)}（${x.used.length}回）</span>`:''}</div></div>
+   <div class="row" style="flex-direction:column;gap:4px"><button class="btn sm ghost" data-ed="${x.id}">編集</button><button class="btn sm ghost" data-cp="${x.id}">複製</button></div></div>`}
+function vList(){const f=S.f,list=filtered();
+  $('#main').innerHTML=`<div class="lay"><div><div class="card"><div class="row"><input class="inp" id="fq" placeholder="ことばでさがす" value="${esc(f.q)}" style="flex:1;min-width:140px">
+    <select class="inp" data-f="unit"><option value="">単元：すべて</option>${units().map(u=>`<option ${f.unit===u?'selected':''}>${esc(u)}</option>`).join('')}</select>
+    <select class="inp" data-f="lv"><option value="">難易度：すべて</option>${[1,2,3].map(l=>`<option value="${l}" ${+f.lv===l?'selected':''}>${'★'.repeat(l)}</option>`).join('')}</select>
+    <select class="inp" data-f="tag"><option value="">タグ：すべて</option>${tags().map(t=>`<option ${f.tag===t?'selected':''}>${esc(t)}</option>`).join('')}</select></div>
+    <div class="row" style="margin-top:8px"><button class="btn main" data-act="add">＋ 問題を作る</button><span class="small muted">${list.length}問 / 全${S.qs.length}問</span><span style="margin-left:auto"></span><button class="btn sm ghost" data-act="pickAll">表示中をすべて選ぶ</button><button class="btn sm ghost" data-act="pickRand">ランダムに選ぶ</button></div></div>
+    <div class="ql">${list.map(qCard).join('')||'<div class="empty">見つかりません</div>'}</div></div>
+   <div class="picked">${pickedBox()}</div></div>`;loadImgs()}
+function pickedBox(){const ps=S.pick.map(id=>S.qs.find(q=>q.id===id)).filter(Boolean);return `<div class="card"><h2>選んだ問題<span class="sub">${ps.length}問</span></h2>${ps.map((x,i)=>`<div class="pk"><b>${i+1}</b><span>${esc(x.q.replace(/\n/g,' '))}</span><button class="btn sm ghost" data-pmv="${i}:-1">↑</button><button class="btn sm ghost" data-pmv="${i}:1">↓</button><button class="xbtn" data-pk="${x.id}">✕</button></div>`).join('')||'<div class="small muted">左のチェックで選びます</div>'}
+  ${ps.length?`<div class="row" style="margin-top:8px"><button class="btn main" data-tab="print">プリントへ →</button><button class="btn sm ghost" data-act="clearPick">選択を外す</button></div><div class="small muted" style="margin-top:4px">${['基本','標準','発展'].map((n,l)=>`${n} ${ps.filter(x=>x.lv===l+1).length}`).join('・')}</div>`:''}</div>`}
+async function loadImgs(){for(const el of $$('img[data-img]')){el.src=await img(el.dataset.img)}}
+function vPrint(){const p=S.p;const ps=S.pick.map(id=>S.qs.find(q=>q.id===id)).filter(Boolean);
+  $('#main').innerHTML=`<div class="card"><h2>プリントの設定<span class="sub">${ps.length}問</span></h2>${ps.length?'':'<div class="warnbox">「問題をさがす」で問題を選んでください。</div>'}
+   <div class="grid2"><label class="fld"><span>題</span><input class="inp" data-p="title" value="${esc(p.title)}"></label>
+    <label class="fld"><span>番号の形</span><select class="inp" data-p="num">${['(1)','1','問1','①'].map(x=>`<option ${p.num===x?'selected':''}>${x}</option>`).join('')}</select></label></div>
+   <div class="row" style="margin-top:8px"><label>段組 <select class="inp" data-p="cols"><option value="1" ${+p.cols===1?'selected':''}>1段</option><option value="2" ${+p.cols===2?'selected':''}>2段</option></select></label>
+    <label>解答欄 <select class="inp" data-p="sp"><option value="auto" ${p.sp==='auto'?'selected':''}>問題ごとの広さ</option>${[0,10,20,30,45,60].map(v=>`<option value="${v}" ${String(p.sp)===String(v)?'selected':''}>すべて ${v}mm</option>`).join('')}</select></label>
+    <label class="ck"><input type="checkbox" data-pc="name" ${p.name?'checked':''}>名前欄</label><label class="ck"><input type="checkbox" data-pc="ans" ${p.ans?'checked':''}>解答ページ</label>
+    <label class="ck"><input type="checkbox" data-pc="shuffle" ${p.shuffle?'checked':''}>順番をシャッフル</label>
+    <label>版 <select class="inp" data-p="ver">${[1,2,3,4].map(v=>`<option value="${v}" ${+p.ver===v?'selected':''}>${v===1?'1種類':'A〜'+'ABCD'[v-1]+'（並び替え）'}</option>`).join('')}</select></label></div>
+   <div class="row" style="margin-top:10px"><button class="btn main" data-act="print" ${ps.length?'':'disabled'}>🖨 印刷</button><label class="ck"><input type="checkbox" id="rec" checked>今日「使った」と記録する</label></div></div>
+   <div class="card"><h2>見本</h2><div style="background:#fff;color:#000;border-radius:8px;padding:12px">${sheetHTML(ps,'',false)}</div></div>`;loadImgs()}
+function rnd(seed){let s=seed>>>0||1;return()=>{s^=s<<13;s^=s>>>17;s^=s<<5;return (s>>>0)/4294967296}}
+function order(ps,v){if(v===0&&!S.p.shuffle)return ps;const r=rnd(Date.now()%100000+v*7919);const a=ps.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const numS=(f,i)=>f==='1'?`${i}.`:f==='問1'?`問${i}`:f==='①'?String.fromCharCode(0x2460+i-1):`(${i})`;
+function sheetHTML(ps,ver,forPrint){const p=S.p;return `<div style="font-family:sans-serif;font-size:11pt"><div style="display:flex;align-items:flex-end;border-bottom:.5mm solid #000;padding-bottom:1.5mm;margin-bottom:4mm"><div style="font-size:16pt;font-weight:900;flex:1">${esc(p.title)}${ver?`　<span style="border:.3mm solid #000;padding:0 2mm;font-size:12pt">${ver}</span>`:''}</div>${p.name?`<div>　年　組　番　名前<span style="display:inline-block;width:45mm;border-bottom:.3mm solid #000">&nbsp;</span></div>`:''}</div>
+  <div style="${+p.cols===2?'column-count:2;column-gap:8mm;column-rule:.2mm solid #999':''}">${ps.map((x,i)=>{const sp=p.sp==='auto'?(+x.sp||0):+p.sp;return `<div style="break-inside:avoid;margin:0 0 3mm"><div style="display:flex;gap:2mm"><b style="white-space:nowrap">${numS(p.num,i+1)}</b><div style="white-space:pre-wrap;line-height:1.65;flex:1">${fmt(x.q)}${x.img?`<div><img data-img="${x.img}" style="max-width:${+p.cols===2?70:120}mm;max-height:60mm"></div>`:''}</div></div>${sp?`<div style="height:${sp}mm;position:relative"><span style="position:absolute;right:0;bottom:1mm">答<span style="display:inline-block;width:30mm;border-bottom:.3mm solid #000">&nbsp;</span></span></div>`:''}</div>`}).join('')}</div></div>`}
+function ansHTML(ps,ver){return `<div style="font-family:sans-serif;font-size:11pt"><div style="font-size:15pt;font-weight:900;border-bottom:.5mm solid #000;margin-bottom:4mm">${esc(S.p.title)}${ver?`（${ver}）`:''}　解答</div><div style="column-count:2;column-gap:8mm">${ps.map((x,i)=>`<div style="break-inside:avoid;margin:0 0 2mm"><b>${numS(S.p.num,i+1)}</b>　${fmt(x.a||'')}　<span style="color:#666;font-size:9pt">［${esc(x.unit)} ${'★'.repeat(x.lv)}］</span></div>`).join('')}</div></div>`}
+function vUnits(){const us=units();const tot=us.map(u=>{const a=S.qs.filter(q=>q.unit===u);return [u,a.length,...[1,2,3].map(l=>a.filter(q=>q.lv===l).length),a.filter(q=>q.used?.length).length]});
+  $('#main').innerHTML=`<div class="card"><h2>単元ごとの問題数</h2><div class="tblw"><table class="t"><tr><th>単元</th><th class="n">問題</th><th class="n">★</th><th class="n">★★</th><th class="n">★★★</th><th class="n">使ったことあり</th><th></th></tr>${tot.map(r=>`<tr><td>${esc(r[0])}</td>${r.slice(1).map(v=>`<td class="n">${v}</td>`).join('')}<td><button class="btn sm ghost" data-ren="${esc(r[0])}">名前を変える</button></td></tr>`).join('')}</table></div></div>
+   <div class="card"><h2>データ</h2><div class="row"><button class="btn" data-act="expJ">バックアップ（画像も）</button><button class="btn" data-act="impJ">バックアップを読む</button><button class="btn" data-act="expC">CSVに書き出す</button><button class="btn" data-act="impC">CSVから読む</button></div>
+   <p class="small muted">CSV は「単元,難易度(1-3),問題,答え,タグ（;区切り）」の順。Excel で作った問題をまとめて入れられます。</p></div>`}
+async function editQ(id){const x=id?S.qs.find(q=>q.id===id):{id:uid(),unit:S.f.unit||units()[0]||'',lv:2,q:'',a:'',tags:[],sp:22,img:'',used:[],at:Date.now()};let im=x.img?await img(x.img):'';
+  const r=await dialogOpen(id?'問題を編集':'問題を作る',`<div class="grid2"><label class="fld"><span>単元</span><input class="inp" name="unit" list="ul" value="${esc(x.unit)}"><datalist id="ul">${units().map(u=>`<option value="${esc(u)}">`).join('')}</datalist></label>
+    <label class="fld"><span>難易度</span><select class="inp" name="lv">${[1,2,3].map(l=>`<option value="${l}" ${x.lv===l?'selected':''}>${'★'.repeat(l)} ${['基本','標準','発展'][l-1]}</option>`).join('')}</select></label></div>
+   <label class="fld"><span>問題　<span class="muted small">x^2 → x²、{1/2} → 分数</span></span><textarea class="inp" name="q" style="min-height:100px">${esc(x.q)}</textarea></label>
+   <label class="fld"><span>答え</span><input class="inp" name="a" value="${esc(x.a)}"></label>
+   <div class="grid2"><label class="fld"><span>タグ（スペース区切り）</span><input class="inp" name="tags" value="${esc((x.tags||[]).join(' '))}" placeholder="例：活用 入試 計算ミス注意"></label><label class="fld"><span>解答欄の高さ（mm）</span><input class="inp" type="number" name="sp" value="${x.sp}" min="0" max="150"></label></div>
+   <div class="fld"><span>図・画像（貼りつけ：⌘V / Ctrl+V でも可）</span><div class="row"><button class="btn sm" type="button" id="imgB">画像を選ぶ</button><button class="btn sm ghost" type="button" id="imgX">外す</button></div><img id="imgP" class="qimg" style="${im?'':'display:none'}" src="${im}"></div>
+   <div class="small muted">見本：<span id="fmtP"></span></div>`,id?[['消す','warn','del'],['やめる','ghost','no'],['保存','main','ok']]:[['やめる','ghost','no'],['保存','main','ok']],d=>{
+    const setI=async f=>{if(!f)return;im=await shrink(f);$('#imgP',d).src=im;$('#imgP',d).style.display=''};const up=()=>$('#fmtP',d).innerHTML=fmt(d.querySelector('[name=q]').value);up();d.querySelector('[name=q]').oninput=up;
+    $('#imgB',d).onclick=async()=>setI(await pickImg('image/*'));$('#imgX',d).onclick=()=>{im='';$('#imgP',d).style.display='none'};
+    d.onpaste=e=>{const it=[...(e.clipboardData?.items||[])].find(i=>i.type.startsWith('image/'));if(it){e.preventDefault();setI(it.getAsFile())}}});
+  if(r.v==='del'){if(await confirmBox('この問題を消しますか？','消す','warn')){S.qs=S.qs.filter(q=>q!==x);S.pick=S.pick.filter(p=>p!==x.id);if(x.img)DB.del(x.img);save();render()}return}
+  if(r.v!=='ok')return;if(!r.data.q.trim())return toast('問題が空です');
+  Object.assign(x,{unit:r.data.unit.trim(),lv:+r.data.lv,q:r.data.q,a:r.data.a,tags:r.data.tags.split(/\s+/).filter(Boolean),sp:Math.max(0,+r.data.sp||0)});
+  const old=x.img;if(im&&(!old||IMG[old]!==im)){const k='i'+uid();await DB.put(k,im);IMG[k]=im;x.img=k;if(old)DB.del(old)}else if(!im&&old){DB.del(old);x.img=''}
+  if(!id)S.qs.unshift(x);save();render();toast('保存しました')}
+function shrink(f){return new Promise(res=>{const u=URL.createObjectURL(f);const im=new Image();im.onload=()=>{const k=Math.min(1,1400/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.88))};im.src=u})}
+const ACT={
+  add(){editQ(null)},
+  pickAll(){filtered().forEach(x=>{if(!S.pick.includes(x.id))S.pick.push(x.id)});save();render()},
+  async pickRand(){const r=await dialogOpen('ランダムに選ぶ',`<p class="small muted">いまの絞りこみ（${filtered().length}問）の中から選びます。</p>${[1,2,3].map(l=>`<label class="row">${'★'.repeat(l)} を <input class="inp w4" type="number" name="l${l}" value="${l===2?3:l===1?3:1}" min="0"> 問</label>`).join('')}<label class="ck"><input type="checkbox" name="fresh" checked>使ったことのない問題を優先</label>`,[['やめる','ghost','no'],['選ぶ','main','ok']]);if(r.v!=='ok')return;
+    let n=0;[1,2,3].forEach(l=>{let pool=filtered().filter(x=>x.lv===l&&!S.pick.includes(x.id));pool.sort(()=>Math.random()-.5);if(r.data.fresh)pool.sort((a,b)=>(a.used?.length||0)-(b.used?.length||0));pool.slice(0,+r.data['l'+l]||0).forEach(x=>{S.pick.push(x.id);n++})});save();render();toast(`${n}問 選びました`)},
+  clearPick(){S.pick=[];save();render()},
+  async print(){const ps=S.pick.map(id=>S.qs.find(q=>q.id===id)).filter(Boolean);const vs=+S.p.ver;let html='';
+    for(let v=0;v<vs;v++){const o=vs>1?order(ps,v+1):order(ps,0);const ver=vs>1?'ABCD'[v]:'';html+=`<div style="page-break-after:always">${sheetHTML(o,ver,true)}</div>`;if(S.p.ans)html+=`<div style="page-break-after:always">${ansHTML(o,ver)}</div>`}
+    const box=document.createElement('div');box.innerHTML=html;for(const el of box.querySelectorAll('img[data-img]'))el.src=await img(el.dataset.img);
+    if($('#rec')?.checked){const t=ymd(new Date());ps.forEach(x=>{x.used=x.used||[];if(x.used.at(-1)!==t)x.used.push(t)});save()}printHTML(box.innerHTML)},
+  async expJ(){const im={};for(const q of S.qs)if(q.img)im[q.img]=await img(q.img);download(`問題バンク_${ymd(new Date())}.json`,JSON.stringify({app:'mondai-bank',S,im}))},
+  async impJ(){const f=await pickFile('.json');if(!f)return;try{const j=JSON.parsef.text;if(j.app!=='mondai-bank')throw 0;if(!await confirmBox('いまのデータを、このバックアップで置きかえますか？','置きかえる','warn'))return;for(const [k,v] of Object.entries(j.im||{})){await DB.put(k,v);IMG[k]=v}S={...defaults(),...j.S};save();render();toast('読みこみました')}catch(e){toast('読みこめませんでした')}},
+  expC(){downloadCSV('問題バンク.csv',[['単元','難易度','問題','答え','タグ'],...S.qs.map(q=>[q.unit,q.lv,q.q,q.a,(q.tags||[]).join(';')])])},
+  async impC(){const f=await pickFile('.csv,.txt');if(!f)return;const rows=parseCSVf.text;let n=0;rows.forEach((c,i)=>{if(i===0&&/単元/.test(c[0]))return;if(!c[2])return;S.qs.unshift({id:uid(),unit:c[0]||'',lv:Math.min(3,Math.max(1,+c[1]||2)),q:c[2],a:c[3]||'',tags:(c[4]||'').split(/[;；]/).map(s=>s.trim()).filter(Boolean),sp:22,img:'',used:[],at:Date.now()});n++});save();render();toast(`${n}問 読みこみました`)}};
+function parseCSV(t){t=t.replace(/^﻿/,'');const rows=[];let r=[],c='',q=false;for(let i=0;i<t.length;i++){const ch=t[i];if(q){if(ch==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=ch}else if(ch==='"')q=true;else if(ch===','){r.push(c);c=''}else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&t[i+1]==='\n')i++;r.push(c);rows.push(r);r=[];c=''}else c+=ch}if(c||r.length){r.push(c);rows.push(r)}return rows}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(t){S.tab=t.dataset.tab;save();render();scrollTo(0,0);return}
+  const ed=e.target.closest('[data-ed]');if(ed){editQ(ed.dataset.ed);return}
+  const cp=e.target.closest('[data-cp]');if(cp){const x=S.qs.find(q=>q.id===cp.dataset.cp);const y={...clone(x),id:uid(),used:[],img:x.img};S.qs.splice(S.qs.indexOf(x)+1,0,y);save();render();editQ(y.id);return}
+  const pm=e.target.closest('[data-pmv]');if(pm){const [i,d]=pm.dataset.pmv.split(':').map(Number);const j=i+d;if(j>=0&&j<S.pick.length){[S.pick[i],S.pick[j]]=[S.pick[j],S.pick[i]];save();render()}return}
+  const xb=e.target.closest('button[data-pk]');if(xb){S.pick=S.pick.filter(p=>p!==xb.dataset.pk);save();render();return}
+  const rn=e.target.closest('[data-ren]');if(rn){(async()=>{const o=rn.dataset.ren;const r=await dialogOpen('単元の名前',`<input class="inp w100" name="n" value="${esc(o)}">`,[['やめる','ghost','no'],['変える','main','ok']]);if(r.v==='ok'&&r.data.n.trim()){S.qs.forEach(q=>{if(q.unit===o)q.unit=r.data.n.trim()});save();render()}})();return}
+  const a=e.target.closest('[data-act]');if(a&&ACT[a.dataset.act]&&!a.closest('dialog'))ACT[a.dataset.act](a)});
+let tmr;document.addEventListener('input',e=>{if(e.target.id==='fq'){S.f.q=e.target.value;clearTimeout(tmr);tmr=setTimeout(()=>{render();const q=$('#fq');q.focus();q.setSelectionRange(q.value.length,q.value.length)},250)}});
+document.addEventListener('change',e=>{const el=e.target,d=el.dataset;
+  if(el.matches('input[data-pk]')){const id=d.pk;S.pick=el.checked?[...S.pick,id]:S.pick.filter(p=>p!==id);save();const y=scrollY;render();scrollTo(0,y);return}
+  if(d.f){S.f[d.f]=el.value;save();render();return}if(d.p){S.p[d.p]=el.value;save();render();return}if(d.pc){S.p[d.pc]=el.checked;save();render()}});
+$('#logo').onclick=()=>{S.tab='list';render()};
+load();render();registerSW();
+</script>
+<script>/*ZM ぞえもんのマーク*/(function(){if(document.querySelector('.zm-badge,.zm-foot'))return;const I='data:image/webp;base64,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';const st=document.createElement('style');st.textContent='.zm-badge{margin-left:auto;display:inline-flex;align-items:center;gap:6px;padding:2px 10px 2px 2px;border:1px solid #e7e5e4;border-radius:999px;background:#fff;color:#57534e;font-size:12px;font-weight:700;white-space:nowrap;line-height:1}.zm-badge img{width:28px;height:28px;border-radius:50%;border:1px solid #d6d3d1;display:block}.zm-foot{margin-top:12px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:12px;color:#78716c}.zm-foot img{width:22px;height:22px;border-radius:50%;border:1px solid #d6d3d1;display:block}.zm-badge,.zm-foot a{text-decoration:none!important;cursor:pointer}.zm-badge{color:#57534e!important}.zm-foot a{display:inline-flex;align-items:center;gap:6px;color:inherit!important;padding:6px 8px}.zm-badge:focus-visible,.zm-foot a:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}@media print{.zm-badge,.zm-foot{display:none!important}}';document.head.appendChild(st);const h=document.querySelector('header.top');if(h){const b=document.createElement('a');b.className='zm-badge';b.href='https://www.instagram.com/zoemon123/';b.target='_blank';b.rel='noopener noreferrer';b.title='ぞえもんのInstagramをひらく';b.innerHTML='<img src="'+I+'" alt="ぞえもん">ぞえもん';h.appendChild(b)}const f=document.querySelector('footer');if(f){const d=document.createElement('div');d.className='zm-foot';d.innerHTML='<a href="https://www.instagram.com/zoemon123/" target="_blank" rel="noopener noreferrer" title="ぞえもんのInstagramをひらく"><img src="'+I+'" alt=""><span>ぞえもんの先生アプリ　© 2026 zoemon-lab</span></a>';f.appendChild(d)}})();/*/ZM*/</script>
+</body>
+</html>
