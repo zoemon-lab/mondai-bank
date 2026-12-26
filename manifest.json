@@ -1,0 +1,27 @@
+{
+  "name": "モンダイバンク｜自作問題の倉庫",
+  "short_name": "モンダイバンク",
+  "description": "作った問題を、単元・難易度・タグ・答え・図つきでためておき、さがして選ぶだけでプリントと解答ができます。A/B版の並べかえ、解答欄の広さ、2段組、前に使った日の記録で「去年と同じ」もすぐわかります。x^2 や {1/2} の簡単な書き方で指",
+  "id": "/mondai-bank/",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f4f6f8",
+  "theme_color": "#1d4ed8",
+  "lang": "ja",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
