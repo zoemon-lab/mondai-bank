@@ -203,7 +203,7 @@ const Q0=[['正の数・負の数',1,'次の計算をしなさい。\n(−3) + (
 function defaults(){return {v:1,qs:Q0.map(([u,lv,q,a],i)=>({id:'q'+i,unit:u,lv,q,a,tags:lv===3?['活用']:[],sp:lv===3?40:22,img:'',used:[],at:Date.now()-i*1000})),pick:[],f:{q:'',unit:'',lv:'',tag:''},p:{title:'小テスト',cols:1,sp:'auto',num:'(1)',name:true,ans:true,ver:1,shuffle:false},tab:'list'}}
 let S=defaults();
 function load(){try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j&&j.v===1)S={...defaults(),...j,p:{...defaults().p,...(j.p||{})},f:{...defaults().f,...(j.f||{})}}}catch(e){}}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('保存できませんでした（容量）')}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){toast('保存できませんでした（容量）')}}
 // x^2 → 上つき、{a/b} → 分数、_ → 下つき
 function fmt(t){let h=esc(t);h=h.replace(/\{([^{}\/]+)\/([^{}]+)\}/g,'<span class="fr"><span>$1</span><span>$2</span></span>');h=h.replace(/\^(\([^)]*\)|[−\-]?[0-9a-zA-Z]+)/g,(_,x)=>`<sup>${x.replace(/^\((.*)\)$/,'$1')}</sup>`);h=h.replace(/_([0-9a-zA-Z])/g,'<sub>$1</sub>');return h}
 const units=()=>[...new Set(S.qs.map(q=>q.unit).filter(Boolean))];
@@ -280,9 +280,11 @@ const ACT={
     const box=document.createElement('div');box.innerHTML=html;for(const el of box.querySelectorAll('img[data-img]'))el.src=await img(el.dataset.img);
     if($('#rec')?.checked){const t=ymd(new Date());ps.forEach(x=>{x.used=x.used||[];if(x.used.at(-1)!==t)x.used.push(t)});save()}printHTML(box.innerHTML)},
   async expJ(){const im={};for(const q of S.qs)if(q.img)im[q.img]=await img(q.img);download(`問題バンク_${ymd(new Date())}.json`,JSON.stringify({app:'mondai-bank',S,im}))},
-  async impJ(){const f=await pickFile('.json');if(!f)return;try{const j=JSON.parsef.text;if(j.app!=='mondai-bank')throw 0;if(!await confirmBox('いまのデータを、このバックアップで置きかえますか？','置きかえる','warn'))return;for(const [k,v] of Object.entries(j.im||{})){await DB.put(k,v);IMG[k]=v}S={...defaults(),...j.S};save();render();toast('読みこみました')}catch(e){toast('読みこめませんでした')}},
+  async impJ(){const f=await pickFile('.json');if(!f)return;try{const j=JSON.parse(f.text);if(j.app!=='mondai-bank'||!j.S?.qs)throw 0;if(!await confirmBox('いまのデータを、このバックアップで置きかえますか？','置きかえる','warn'))return;for(const [k,v] of Object.entries(j.im||{})){await DB.put(k,v);IMG[k]=v}S={...defaults(),...j.S};render();save()&&toast('読みこみました')}catch(e){toast('読みこめませんでした')}},
   expC(){downloadCSV('問題バンク.csv',[['単元','難易度','問題','答え','タグ'],...S.qs.map(q=>[q.unit,q.lv,q.q,q.a,(q.tags||[]).join(';')])])},
-  async impC(){const f=await pickFile('.csv,.txt');if(!f)return;const rows=parseCSVf.text;let n=0;rows.forEach((c,i)=>{if(i===0&&/単元/.test(c[0]))return;if(!c[2])return;S.qs.unshift({id:uid(),unit:c[0]||'',lv:Math.min(3,Math.max(1,+c[1]||2)),q:c[2],a:c[3]||'',tags:(c[4]||'').split(/[;；]/).map(s=>s.trim()).filter(Boolean),sp:22,img:'',used:[],at:Date.now()});n++});save();render();toast(`${n}問 読みこみました`)}};
+  async impC(){const f=await pickCSV();if(!f)return;const rows=parseCSV(f.text),add=[];rows.forEach((c,i)=>{if(i===0&&/単元/.test(c[0]))return;if(!c[2])return;add.push({id:uid(),unit:c[0]||'',lv:Math.min(3,Math.max(1,+c[1]||2)),q:c[2],a:c[3]||'',tags:(c[4]||'').split(/[;；]/).map(s=>s.trim()).filter(Boolean),sp:22,img:'',used:[],at:Date.now()})});S.qs.unshift(...add);render();save()&&toast(`${add.length}問 読みこみました`)}};
+// CSV をえらぶ。Excel の「CSV（コンマ区切り）」は Shift_JIS なので、UTF-8 で読めないときは Shift_JIS で読む
+function pickCSV(){return new Promise(res=>{const i=document.createElement('input');i.type='file';i.accept='.csv,.txt';i.onchange=async()=>{const f=i.files[0];if(!f)return res(null);const b=await f.arrayBuffer();let t;try{t=new TextDecoder('utf-8',{fatal:true}).decode(b)}catch(e){t=new TextDecoder('shift_jis').decode(b)}res({name:f.name,text:t})};i.click()})}
 function parseCSV(t){t=t.replace(/^﻿/,'');const rows=[];let r=[],c='',q=false;for(let i=0;i<t.length;i++){const ch=t[i];if(q){if(ch==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=ch}else if(ch==='"')q=true;else if(ch===','){r.push(c);c=''}else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&t[i+1]==='\n')i++;r.push(c);rows.push(r);r=[];c=''}else c+=ch}if(c||r.length){r.push(c);rows.push(r)}return rows}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(t){S.tab=t.dataset.tab;save();render();scrollTo(0,0);return}
   const ed=e.target.closest('[data-ed]');if(ed){editQ(ed.dataset.ed);return}
