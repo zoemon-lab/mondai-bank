@@ -216,13 +216,17 @@ function qCard(x,i){const on=S.pick.includes(x.id);const last=x.used?.length?x.u
   return `<div class="qi ${on?'on':''}"><label class="ck"><input type="checkbox" data-pk="${x.id}" ${on?'checked':''}></label><div><div class="qt">${fmt(x.q)}</div>${x.img?`<img class="qimg" data-img="${x.img}" alt="">`:''}
    <div class="meta"><span class="lv lv${x.lv}">${'★'.repeat(x.lv)}</span><span class="muted">${esc(x.unit||'（単元なし）')}</span>${(x.tags||[]).map(t=>`<span class="tg">${esc(t)}</span>`).join('')}<span class="muted">答：${fmt(x.a||'')}</span>${last?`<span class="muted">前回 ${jpD(last)}（${x.used.length}回）</span>`:''}</div></div>
    <div class="row" style="flex-direction:column;gap:4px"><button class="btn sm ghost" data-ed="${x.id}">編集</button><button class="btn sm ghost" data-cp="${x.id}">複製</button></div></div>`}
+const cntT=list=>`${list.length}問 / 全${S.qs.length}問`;
+const qlHTML=list=>list.map(qCard).join('')||'<div class="empty">見つかりません</div>';
+// 結果の所だけ書きかえる（入力らんを作り直すと、かな漢字の変換がとぎれるため）
+function upList(){const h=$('#ql');if(!h)return;const list=filtered();$('#fn').textContent=cntT(list);h.innerHTML=qlHTML(list);loadImgs()}
 function vList(){const f=S.f,list=filtered();
   $('#main').innerHTML=`<div class="lay"><div><div class="card"><div class="row"><input class="inp" id="fq" placeholder="ことばでさがす" value="${esc(f.q)}" style="flex:1;min-width:140px">
     <select class="inp" data-f="unit"><option value="">単元：すべて</option>${units().map(u=>`<option ${f.unit===u?'selected':''}>${esc(u)}</option>`).join('')}</select>
     <select class="inp" data-f="lv"><option value="">難易度：すべて</option>${[1,2,3].map(l=>`<option value="${l}" ${+f.lv===l?'selected':''}>${'★'.repeat(l)}</option>`).join('')}</select>
     <select class="inp" data-f="tag"><option value="">タグ：すべて</option>${tags().map(t=>`<option ${f.tag===t?'selected':''}>${esc(t)}</option>`).join('')}</select></div>
-    <div class="row" style="margin-top:8px"><button class="btn main" data-act="add">＋ 問題を作る</button><span class="small muted">${list.length}問 / 全${S.qs.length}問</span><span style="margin-left:auto"></span><button class="btn sm ghost" data-act="pickAll">表示中をすべて選ぶ</button><button class="btn sm ghost" data-act="pickRand">ランダムに選ぶ</button></div></div>
-    <div class="ql">${list.map(qCard).join('')||'<div class="empty">見つかりません</div>'}</div></div>
+    <div class="row" style="margin-top:8px"><button class="btn main" data-act="add">＋ 問題を作る</button><span class="small muted" id="fn">${cntT(list)}</span><span style="margin-left:auto"></span><button class="btn sm ghost" data-act="pickAll">表示中をすべて選ぶ</button><button class="btn sm ghost" data-act="pickRand">ランダムに選ぶ</button></div></div>
+    <div class="ql" id="ql">${qlHTML(list)}</div></div>
    <div class="picked">${pickedBox()}</div></div>`;loadImgs()}
 function pickedBox(){const ps=S.pick.map(id=>S.qs.find(q=>q.id===id)).filter(Boolean);return `<div class="card"><h2>選んだ問題<span class="sub">${ps.length}問</span></h2>${ps.map((x,i)=>`<div class="pk"><b>${i+1}</b><span>${esc(x.q.replace(/\n/g,' '))}</span><button class="btn sm ghost" data-pmv="${i}:-1">↑</button><button class="btn sm ghost" data-pmv="${i}:1">↓</button><button class="xbtn" data-pk="${x.id}">✕</button></div>`).join('')||'<div class="small muted">左のチェックで選びます</div>'}
   ${ps.length?`<div class="row" style="margin-top:8px"><button class="btn main" data-tab="print">プリントへ →</button><button class="btn sm ghost" data-act="clearPick">選択を外す</button></div><div class="small muted" style="margin-top:4px">${['基本','標準','発展'].map((n,l)=>`${n} ${ps.filter(x=>x.lv===l+1).length}`).join('・')}</div>`:''}</div>`}
@@ -287,7 +291,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(
   const xb=e.target.closest('button[data-pk]');if(xb){S.pick=S.pick.filter(p=>p!==xb.dataset.pk);save();render();return}
   const rn=e.target.closest('[data-ren]');if(rn){(async()=>{const o=rn.dataset.ren;const r=await dialogOpen('単元の名前',`<input class="inp w100" name="n" value="${esc(o)}">`,[['やめる','ghost','no'],['変える','main','ok']]);if(r.v==='ok'&&r.data.n.trim()){S.qs.forEach(q=>{if(q.unit===o)q.unit=r.data.n.trim()});save();render()}})();return}
   const a=e.target.closest('[data-act]');if(a&&ACT[a.dataset.act]&&!a.closest('dialog'))ACT[a.dataset.act](a)});
-let tmr;document.addEventListener('input',e=>{if(e.target.id==='fq'){S.f.q=e.target.value;clearTimeout(tmr);tmr=setTimeout(()=>{render();const q=$('#fq');q.focus();q.setSelectionRange(q.value.length,q.value.length)},250)}});
+let tmr;document.addEventListener('input',e=>{if(e.target.id==='fq'){S.f.q=e.target.value;clearTimeout(tmr);tmr=setTimeout(upList,250)}});
 document.addEventListener('change',e=>{const el=e.target,d=el.dataset;
   if(el.matches('input[data-pk]')){const id=d.pk;S.pick=el.checked?[...S.pick,id]:S.pick.filter(p=>p!==id);save();const y=scrollY;render();scrollTo(0,y);return}
   if(d.f){S.f[d.f]=el.value;save();render();return}if(d.p){S.p[d.p]=el.value;save();render();return}if(d.pc){S.p[d.pc]=el.checked;save();render()}});
